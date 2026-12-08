@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma Autoral</title>
+<meta name="claude:search" content="Protótipo navegável de um site para um brechó independente unido a um estúdio de direção criativa: loja com drops e fichas de peça, portfólio de projetos, serviços, sobre, arquivo e contato. Visual editorial em preto e branco sobre papel, títulos em serifa, com um bordô usado só em detalhes. Parece um catálogo de arquivo de moda ou uma publicação independente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: an independent fashion archive, not a store template
+   IDEA a printed archive catalogue: every piece and project filed with a number and a ficha técnica
+   PICTURE the black-and-white portrait from the moodboard beside the wordmark, then two doors: Shop and Studio
+   COLOUR paper #f3ede8, ink #141313, stone #c1b7b1, sand #ae947c, oxblood #72191d only for status and the current page
+   TYPE Cormorant Garamond for the wordmark and titles, Archivo for navigation, data and body
+   LAYOUT laptop: photo column left, wordmark and two doors right; phone: wordmark, photo, doors */
+:root{color-scheme:light dark;--bg:light-dark(#f3ede8,#151312);--ink:light-dark(#141313,#eee7e0);--soft:light-dark(#5f5853,#a8a099);--line:light-dark(#d3c9c2,#38332f);--panel:light-dark(#e8dfd8,#201d1b);--stone:#c1b7b1;--sand:#ae947c;--red:light-dark(#72191d,#d0605a);--inv:light-dark(#141313,#eee7e0);--on-inv:light-dark(#f3ede8,#141313);--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:"Archivo",system-ui,-apple-system,sans-serif;--pad:max(5vw,16px)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:5px;text-decoration-thickness:1px}
+a:hover{text-decoration-color:var(--red)}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,6.2vw,84px)}
+h2{font-size:clamp(32px,3.8vw,52px)}
+h3{font-size:clamp(22px,2vw,27px);font-weight:500}
+p{margin:0 0 1em;max-width:62ch}
+.band{padding:clamp(44px,6vw,104px) var(--pad)}
+.wrap{max-width:1320px;margin-inline:auto}
+.lede{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.3vw,30px);line-height:1.3;max-width:30em}
+.small{font-size:13px;color:var(--soft)}
+.num{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);font:500 14px var(--sans);font-stretch:112%;letter-spacing:.06em;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--red);border-color:var(--red);color:#f3ede8}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ph{position:relative;margin:0;overflow:hidden;background:var(--panel)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ph.sold img{opacity:.5}
+/* header */
+.top{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;gap:8px;padding:0 var(--pad);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-size:21px;text-transform:uppercase;letter-spacing:.03em;text-decoration:none;white-space:nowrap;margin-right:auto}
+.brand sup{font-size:.55em;vertical-align:.7em}
+.nav{display:flex;gap:2px}
+.nav a,.tbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 11px;font-size:14px;text-decoration:none;background:none;border:0;cursor:pointer;white-space:nowrap}
+.nav a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:8px}
+.tbtn b{font-weight:500;font-variant-numeric:tabular-nums}
+.menubtn{display:none}
+@media(max-width:899px){.nav{display:none}.menubtn{display:inline-flex}.brand{font-size:18px}}
+@media(max-width:480px){.top{gap:0}.top .brand{font-size:15px;letter-spacing:.01em}.tbtn{padding:0 8px}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto;border-bottom:1px solid var(--line)}
+.hero>.ph{grid-row:1/3;min-height:min(calc(100svh - 64px),840px)}
+.mark{container-type:inline-size;padding:clamp(32px,5vw,80px) var(--pad) 40px clamp(24px,4vw,64px)}
+.mark h1{font-size:clamp(40px,14.4cqi,128px);line-height:.88;text-transform:uppercase;letter-spacing:-.012em}
+.mark .sub{font-stretch:125%;font-size:clamp(11px,2.1cqi,15px);letter-spacing:.24em;text-transform:uppercase;margin:20px 0 32px}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.door{display:flex;flex-direction:column;gap:8px;min-height:240px;padding:clamp(20px,3vw,40px);text-decoration:none}
+.door.shop{background:var(--panel)}
+.door.studio{background:var(--inv);color:var(--on-inv)}
+.door h2{font-size:clamp(32px,3.6vw,52px)}
+.door p{margin:0;font-size:15px}
+.door .go{margin-top:auto;padding-top:18px;font-size:14px;text-decoration:underline;text-underline-offset:6px}
+.door:hover .go{text-decoration-color:var(--red);text-decoration-thickness:2px}
+.intro .hero>.ph img{animation:dev 1.6s cubic-bezier(.2,.7,.1,1) both}
+.intro .mark{animation:fade 1s .5s both}
+@keyframes dev{from{clip-path:inset(0 0 100% 0);transform:scale(1.06)}to{clip-path:inset(0);transform:none}}
+@keyframes fade{from{opacity:0}}
+@media(max-width:759px){.hero{grid-template-columns:1fr;grid-template-rows:auto}.hero>.ph{grid-row:auto;order:2;min-height:0;aspect-ratio:4/5;max-height:74svh}.mark{order:1;padding:28px var(--pad) 24px}.doors{order:3}.door{min-height:200px}}
+/* home sections */
+.mani{font-family:var(--serif);font-style:italic;font-size:clamp(28px,4.2vw,58px);line-height:1.12;max-width:21em;margin:0 0 0 auto;text-wrap:balance}
+.mani+.small{margin:20px 0 0 auto;max-width:21em;font-size:14px}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,40px)}
+.shead p{margin:12px 0 0}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;scrollbar-width:thin}
+.rail>.card{flex:0 0 clamp(200px,24vw,300px);scroll-snap-align:start}
+.railctl{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.card{display:block;text-decoration:none}
+.card .ph{aspect-ratio:3/4}
+.card .num{margin-top:12px}
+.card h3{font-size:22px;margin:4px 0 2px}
+.card .pr{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.card:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--red)}
+.price{white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{white-space:nowrap;font-size:13px}
+.st::before{content:"";display:inline-block;width:7px;height:14px;margin-right:7px;vertical-align:-2px;background:currentColor}
+.st.disp{color:var(--red)}
+.st.res,.st.vend{color:var(--soft)}
+.feat{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px)}
+.feat .pj:first-child{grid-row:span 2}
+.feat .pj:first-child .ph{aspect-ratio:4/5}
+.pj{display:block;text-decoration:none}
+.pj .ph{aspect-ratio:16/10}
+.pj h3{margin-top:12px}
+.pj p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.inv{background:var(--inv);color:var(--on-inv)}
+.inv .small,.inv .num{color:color-mix(in srgb,var(--on-inv) 70%,var(--inv))}
+.inv .btn{background:var(--on-inv);color:var(--inv);border-color:var(--on-inv)}
+.inv .btn.ghost{background:transparent;color:var(--on-inv)}
+.studio-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px)}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid currentColor}
+.rows li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px 24px;padding:16px 0;border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+.rows b{font-family:var(--serif);font-weight:500;font-size:23px;line-height:1.15}
+.rows span{font-size:15px}
+.contact-l{font-family:var(--serif);font-size:clamp(26px,4vw,52px);line-height:1.1;overflow-wrap:anywhere}
+/* pages */
+.ptitle{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px clamp(28px,5vw,80px);align-items:end;padding-bottom:clamp(28px,4vw,48px);border-bottom:1px solid var(--line)}
+.ptitle h1{margin-top:8px}
+.ptitle p{margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.chip{min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;margin-left:auto;font-size:14px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--red);margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 16px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 24px}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.empty{padding:48px 0;border-top:1px solid var(--line)}
+.dropimgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dropimgs .ph{aspect-ratio:3/4}
+/* product */
+.pp{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:start}
+.pp>.ph{aspect-ratio:4/5;position:sticky;top:84px}
+.pp h1{font-size:clamp(38px,4.6vw,62px);margin:14px 0 6px}
+.sub{font-stretch:118%;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 24px}
+.buy{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:20px 0;border-block:1px solid var(--line);margin-bottom:20px}
+.buy .price{font-size:30px;font-weight:500}
+.blk{margin-top:32px}
+.blk h2{font-family:var(--sans);font-size:14px;font-weight:600;font-stretch:112%;letter-spacing:.04em;margin-bottom:10px}
+.spec{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 24px;margin:0;font-size:15px}
+.spec dt{color:var(--soft)}
+.spec dd{margin:0}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;font-weight:300}
+details[open] summary::after{content:"−"}
+details p{font-size:15px}
+.pager{display:flex;justify-content:space-between;gap:16px;padding-top:28px;margin-top:clamp(40px,6vw,80px);border-top:1px solid var(--line)}
+.pager a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:759px){.pp{grid-template-columns:1fr}.pp>.ph{position:relative;top:auto}}
+/* projects */
+.plist article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px clamp(24px,5vw,72px);padding:clamp(28px,4vw,48px) 0;border-bottom:1px solid var(--line)}
+.plist .ph{aspect-ratio:4/5}
+.plist h2{margin:10px 0 16px}
+.case-h{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(28px,5vw,80px);align-items:start}
+.case-h>.ph{aspect-ratio:4/5}
+.ficha{width:100%;border-collapse:collapse;font-size:15px;margin-top:28px}
+.ficha th,.ficha td{text-align:left;vertical-align:top;padding:10px 0;border-top:1px solid var(--line)}
+.ficha th{font-weight:400;color:var(--soft);width:42%;padding-right:16px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gal .ph{aspect-ratio:4/5}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(28px,5vw,80px);align-items:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair .ph{aspect-ratio:3/4}
+@media(max-width:759px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* services */
+.svc{border-top:1px solid var(--ink)}
+.svc>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3fr);gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--line)}
+.svc h2{font-size:clamp(26px,2.6vw,34px)}
+.svc p{margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;counter-reset:s}
+.steps li{counter-increment:s;border-top:1px solid currentColor;padding-top:14px;font-size:15px}
+.steps li::before{content:counter(s);display:block;font-family:var(--serif);font-size:44px;line-height:1;margin-bottom:12px}
+.steps b{display:block;font-weight:600;margin-bottom:4px}
+@media(max-width:899px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.svc>div{grid-template-columns:1fr}}
+/* about */
+.about-g{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:32px clamp(28px,6vw,96px);align-items:start}
+.about-g>.ph{aspect-ratio:11/12}
+.tags{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.tags li{border:1px solid var(--line);padding:8px 14px;font-size:14px}
+/* archive */
+.arch-h{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px clamp(28px,5vw,80px);align-items:end;padding-bottom:clamp(28px,4vw,48px)}
+.letters{background:var(--inv);color:var(--on-inv);display:grid;grid-template-columns:1fr 1fr;padding:clamp(18px,3vw,32px);font-family:var(--serif);font-size:clamp(52px,7vw,104px);line-height:.95;text-align:center;aspect-ratio:3/4;align-content:space-between}
+.letters span:last-child{grid-column:1}
+.alist{border-top:1px solid var(--ink)}
+.arow{display:grid;grid-template-columns:64px 72px minmax(0,1fr) minmax(0,10em) 3em;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.arow .ph{aspect-ratio:1}
+.arow b{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.15;display:block}
+.arow em{font-style:normal;font-size:14px;color:var(--soft)}
+a.arow:hover b{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+@media(max-width:699px){.arow{grid-template-columns:60px minmax(0,1fr) auto;gap:4px 14px}.arow .ph{grid-row:1/3;order:-1}.arow .an{display:none}.arow .ak{grid-column:2}}
+/* contact */
+.form{display:grid;gap:18px}
+.form label{display:grid;gap:6px;font-size:14px;font-weight:500}
+.form input,.form select,.form textarea{font:16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:0;padding:12px 14px;min-height:48px;width:100%}
+.form textarea{min-height:140px;resize:vertical}
+.note{padding:14px 16px;background:var(--panel);font-size:14px;margin:0;max-width:none}
+/* footer, drawers */
+.foot{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,4fr);gap:32px;font-size:15px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.foot .brand{font-size:28px;display:block;margin-bottom:8px}
+.legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-top:48px;padding-top:20px;border-top:1px solid color-mix(in srgb,var(--on-inv) 30%,transparent)}
+.scrim{position:fixed;inset:0;background:rgb(10 9 9/.45);z-index:30}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:40;display:flex;flex-direction:column;padding:0 var(--pad) 24px;border-left:1px solid var(--line);animation:slide .32s cubic-bezier(.2,.7,.2,1)}
+.drawer.full{width:100%;border:0}
+.dh{display:flex;justify-content:space-between;align-items:center;height:64px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.dh h2{font-size:28px}
+.bitem{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.bitem .ph{aspect-ratio:3/4}
+.bitem b{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.15;display:block}
+.link{background:none;border:0;padding:0 4px;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:14px}
+.btot{display:flex;justify-content:space-between;padding:18px 0;font-size:18px}
+.mlinks{list-style:none;margin:12px 0 0;padding:0}
+.mlinks a{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:40px;line-height:1.1;text-decoration:none}
+.mlinks a span{font-family:var(--sans);font-size:13px;color:var(--soft)}
+@keyframes slide{from{transform:translateX(100%)}}
+@media(max-width:899px){.feat,.studio-g,.ptitle,.case-h,.two,.about-g,.arch-h,.foot,.plist article{grid-template-columns:1fr}.feat .pj:first-child{grid-row:auto}.letters{aspect-ratio:auto;max-width:360px;font-size:56px}.mani,.mani+.small{margin-left:0}}
+@media(max-width:600px){.rows li{grid-template-columns:1fr}.rail>.card{flex-basis:68vw}.tog{margin-left:0}.ficha th{width:46%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="intro">
+<header class="top">
+  <a class="brand" href="#home">Plataforma Autoral<sup>°</sup></a>
+  <nav class="nav" aria-label="Principal">
+    <a href="#shop">Shop</a><a href="#projects">Projects</a><a href="#services">Services</a><a href="#about">About</a><a href="#archive">Archive</a><a href="#contact">Contact</a>
+  </nav>
+  <button class="tbtn" id="bagBtn" type="button" aria-haspopup="dialog">Sacola&nbsp;<b id="bagCount">(0)</b></button>
+  <button class="tbtn menubtn" id="menuBtn" type="button" aria-haspopup="dialog">Menu</button>
+</header>
+
+<main id="main"><p class="band">Carregando…</p></main>
+
+<footer class="band inv">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#home">Plataforma Autoral<sup>°</sup></a>
+        <p>Brechó e direção criativa. Uma plataforma que vende peças, revela processos e constrói um arquivo do olhar criativo.</p>
+      </div>
+      <ul>
+        <li><a href="#shop">Shop</a></li><li><a href="#projects">Projects</a></li><li><a href="#services">Services</a></li><li><a href="#about">About</a></li><li><a href="#archive">Archive</a></li><li><a href="#contact">Contact</a></li>
+      </ul>
+      <div>
+        <p>Projetos e orçamentos<br><a href="#contact">contato@plataformaautoral.com.br</a></p>
+        <p>Atendimento da loja<br>WhatsApp (11) 95555-0123</p>
+        <p>Instagram @plataformaautoral</p>
+      </div>
+    </div>
+    <div class="legal small">
+      <span>Protótipo de apresentação. Fotos do moodboard de referência; nomes, preços, contatos e textos são exemplos.</span>
+      <span>© 2026 Plataforma Autoral</span>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="bag" role="dialog" aria-modal="true" aria-labelledby="bagT" hidden>
+  <div class="dh"><h2 id="bagT">Sacola</h2><button class="link" type="button" data-close>Fechar</button></div>
+  <div id="bagBody"></div>
+</aside>
+<aside class="drawer full" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="dh"><span class="brand">Plataforma Autoral<sup>°</sup></span><button class="link" type="button" data-close>Fechar</button></div>
+  <ul class="mlinks">
+    <li><a href="#home">Home <span>Início</span></a></li>
+    <li><a href="#shop">Shop <span>Drops e peças</span></a></li>
+    <li><a href="#projects">Projects <span>Cases e editoriais</span></a></li>
+    <li><a href="#services">Services <span>Serviços e orçamento</span></a></li>
+    <li><a href="#about">About <span>Manifesto e pesquisa</span></a></li>
+    <li><a href="#archive">Archive <span>Histórico e memória</span></a></li>
+    <li><a href="#contact">Contact <span>E-mail e redes</span></a></li>
+  </ul>
+</aside>
+
+<script>
+{
+const ALT={hero:'Retrato em preto e branco de uma mulher de cabelo cacheado, rosto erguido, vestindo camisa larga',trench:'Trench de algodão cru visto de perto, com a manga dobrada',boot:'Bota chelsea de couro preto sobre fundo claro',dress:'Mulher de costas com vestido de paetê preto e alças cruzadas',leather:'Mulher vestindo jaqueta de couro bordô',coat:'Pessoa de sobretudo preto longo diante de uma parede clara',editorial:'Retrato de editorial: figura em roupas claras e largas, em movimento, sobre fundo escuro',aboutsvc:'Mulher com tricô claro e braços cruzados',man:'Figura com parka preta em interior com janelas altas',portrait:'Retrato de perfil com olhos fechados',hand:'Mão apoiada sobre tecido escuro',rack:'Arara com camisas e casacos em tons neutros',fabric:'Textura de tecido felpudo em close',archive:'Letras da palavra archive em serifa branca sobre preto',about:'Retrato de mulher com regata preta olhando para a câmera'};
+const P=[
+{id:'001',name:'Trench de algodão cru',sub:'Peça garimpada, corte amplo',cat:'casacos',catL:'Casaco',size:'G',price:340,st:'disp',img:'trench',mat:'Algodão, conforme etiqueta',cond:'Muito bom estado',dec:'Anos 90, estimada',med:[['Ombro a ombro','50 cm'],['Busto','118 cm'],['Comprimento','104 cm'],['Manga','61 cm']],obs:'Leve desgaste natural na barra, sem furos ou manchas.'},
+{id:'002',name:'Bota chelsea de couro',sub:'Couro preto, salto baixo',cat:'calcados',catL:'Calçado',size:'38',price:220,st:'disp',img:'boot',mat:'Couro, conforme etiqueta',cond:'Bom estado',dec:'Não identificada',med:[['Palmilha','24,5 cm'],['Altura do cano','14 cm'],['Salto','3 cm']],obs:'Solado trocado recentemente. Marcas de uso no bico.'},
+{id:'003',name:'Vestido de paetê costas nuas',sub:'Alças cruzadas, comprimento midi',cat:'vestidos',catL:'Vestido',size:'P',price:390,st:'vend',img:'dress',mat:'Paetê sobre tule',cond:'Muito bom estado',dec:'Anos 2000, estimada',med:[['Busto','82 cm'],['Cintura','68 cm'],['Comprimento','112 cm']],obs:'Algumas lantejoulas soltas na lateral, sem falhas aparentes.'},
+{id:'004',name:'Leather jacket Nº 004',sub:'Vintage garment, selected piece',cat:'casacos',catL:'Jaqueta',size:'M',price:280,st:'disp',img:'leather',mat:'Couro, conforme etiqueta',cond:'Muito bom estado',dec:'Não identificada',med:[['Ombro a ombro','46 cm'],['Busto','104 cm'],['Comprimento','66 cm'],['Manga','62 cm']],obs:'Bordô com desgaste natural nos punhos, que faz parte da peça.'},
+{id:'005',name:'Sobretudo de lã preto',sub:'Abotoamento simples, gola alta',cat:'casacos',catL:'Casaco',size:'M',price:360,st:'res',img:'coat',mat:'Lã e poliamida, conforme etiqueta',cond:'Muito bom estado',dec:'Anos 80, estimada',med:[['Ombro a ombro','45 cm'],['Busto','110 cm'],['Comprimento','121 cm']],obs:'Forro original. Um botão de reposição acompanha a peça.'},
+{id:'006',name:'Conjunto de linho off-white',sub:'Camisa ampla e calça reta',cat:'vestidos',catL:'Conjunto',size:'M',price:260,st:'disp',img:'editorial',mat:'Linho, conforme etiqueta',cond:'Muito bom estado',dec:'Não identificada',med:[['Camisa, busto','116 cm'],['Calça, cintura','76 cm'],['Calça, comprimento','102 cm']],obs:'Usado no Editorial 001. Amassado natural do linho.'},
+{id:'007',name:'Tricô de algodão claro',sub:'Gola careca, ponto aberto',cat:'trico',catL:'Tricô',size:'M',price:140,st:'disp',img:'aboutsvc',mat:'Algodão, conforme etiqueta',cond:'Bom estado',dec:'Anos 90, estimada',med:[['Busto','102 cm'],['Comprimento','64 cm'],['Manga','58 cm']],obs:'Pequeno fio puxado nas costas, quase invisível.'},
+{id:'008',name:'Parka de nylon preta',sub:'Capuz e bolsos de fole',cat:'casacos',catL:'Casaco',size:'GG',price:300,st:'disp',img:'man',mat:'Nylon com forro de algodão',cond:'Muito bom estado',dec:'Anos 2000, estimada',med:[['Ombro a ombro','54 cm'],['Busto','128 cm'],['Comprimento','92 cm']],obs:'Zíper original funcionando bem.'}];
+const J=[
+{id:'editorial-001',t:'Editorial 001',name:'Corpo em repouso',y:2026,type:'Editorial',img:'editorial',sin:'Um estudo sobre roupa larga e gesto lento. Peças claras de linho e algodão, luz baixa e um corpo que não posa para vender.',gal:['portrait','hand','rack','coat'],res:['fabric','archive'],resT:'Fotografia de arquivo de dança, lençóis amassados e retratos de ateliê. O moodboard partiu da textura antes da roupa.',bast:'Fotografado em um dia, em um único cômodo, com luz natural. As peças vieram do acervo do brechó e metade delas entrou depois no Drop 001.',dir:'Estúdio Plataforma Autoral',foto:'Colaboração externa',prod:'Equipe convidada',conc:'O descanso como imagem de moda: roupas sem pressa, fotografadas sem pose.',shop:true},
+{id:'drop-001',t:'Campanha Drop 001',name:'Matéria Escura',y:2026,type:'Campanha',img:'leather',sin:'A campanha de lançamento do primeiro drop. Couro, lã e paetê fotografados de perto, para que a textura apresente a peça antes do preço.',gal:['trench','dress','boot','coat'],res:['fabric','hand'],resT:'Superfícies que brilham pouco: couro gasto, lã escura, paetê opaco. Cada imagem da campanha corresponde a uma peça à venda.',bast:'As fichas técnicas da loja foram escritas junto com a campanha, para que foto e informação falem a mesma língua.',dir:'Estúdio Plataforma Autoral',foto:'Colaboração externa',prod:'Equipe convidada',conc:'Peças pesadas para um drop de inverno, apresentadas como pequena publicação.',shop:true},
+{id:'tecido-e-memoria',t:'Ensaio autoral',name:'Tecido e memória',y:2025,type:'Ensaio autoral',img:'fabric',sin:'Pesquisa visual sobre o que a roupa usada guarda: dobras, puídos, o formato de quem vestiu antes.',gal:['hand','rack','man','portrait'],res:['archive','trench'],resT:'Etiquetas antigas, costuras refeitas à mão e fotos de família. O ensaio virou o método de catalogação do brechó.',bast:'Feito ao longo de meses, entre um garimpo e outro, fotografando as peças antes de lavar.',dir:'Estúdio Plataforma Autoral',foto:'Estúdio Plataforma Autoral',prod:'Sem equipe, projeto pessoal',conc:'A roupa de segunda mão como documento.',shop:false}];
+const A=[
+{n:'A-012',t:'Vestido de paetê Nº 003',k:'Peça vendida',f:'drops',y:2026,img:'dress',href:'#peca-003'},
+{n:'A-011',t:'Moodboard do Drop 001',k:'Referências',f:'refs',y:2026,img:'archive'},
+{n:'A-010',t:'Tecido e memória',k:'Projeto',f:'projetos',y:2025,img:'fabric',href:'#projeto-tecido-e-memoria'},
+{n:'A-009',t:'Drop 000, peças de estreia',k:'Drop encerrado',f:'drops',y:2025,img:'rack'},
+{n:'A-008',t:'Uniformes e roupa de trabalho',k:'Pesquisa',f:'refs',y:2025,img:'man'},
+{n:'A-007',t:'Mãos, luvas e punhos',k:'Experimento',f:'exp',y:2025,img:'hand'},
+{n:'A-006',t:'Retratos de ateliê',k:'Experimento',f:'exp',y:2024,img:'portrait'}];
+const S=[
+['Direção criativa','Concepção e condução do universo visual e narrativo de uma campanha, editorial ou projeto.','Campanhas, lançamentos, marcas pequenas'],
+['Direção artística','Construção da linguagem visual: composição, referências, atmosfera e coerência estética.','Editoriais, clipes, ensaios'],
+['Styling','Pesquisa, seleção e composição de looks, peças e acessórios para imagem e audiovisual.','Fotos, vídeos, retratos, palco'],
+['Pesquisa e curadoria visual','Moodboards, referências, repertório e desenvolvimento de conceito.','Início de projeto, briefing, pitch'],
+['Produção editorial','Desenvolvimento de editoriais, campanhas e produções de imagem em colaboração com equipes.','Revistas, marcas, projetos autorais']];
+const CATS=[['todos','Todas'],['casacos','Casacos e jaquetas'],['vestidos','Vestidos e conjuntos'],['trico','Tricô'],['calcados','Calçados']];
+const AF=[['todos','Tudo'],['drops','Drops e peças'],['projetos','Projetos'],['refs','Referências e pesquisas'],['exp','Experimentos']];
+const ST={disp:'Disponível',res:'Reservada',vend:'Vendida'};
+const main=document.getElementById('main');
+const fmt=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2});
+const ph=(img,cls='',eager)=>`<figure class="ph ${cls}"><img src="img/${img}.jpg" alt="${ALT[img]||''}"${eager?'':' loading="lazy"'}></figure>`;
+const avail=P.filter(p=>p.st==='disp').length;
+let cat='todos',only=false,af='todos',subj='',bag=[];
+try{bag=JSON.parse(localStorage.getItem('pa-bag')||'[]').filter(id=>P.some(p=>p.id===id&&p.st==='disp'))}catch(e){bag=[]}
+const save=()=>{try{localStorage.setItem('pa-bag',JSON.stringify(bag))}catch(e){}};
+
+const card=p=>`<a class="card" href="#peca-${p.id}">${ph(p.img,p.st==='vend'?'sold':'')}<div class="num"><span>Nº ${p.id}</span><span class="st ${p.st}">${ST[p.st]}</span></div><h3>${p.name}</h3><div class="pr"><span>${p.catL}, ${p.size}</span><span class="price">${fmt(p.price)}</span></div></a>`;
+const pjCard=j=>`<a class="pj" href="#projeto-${j.id}">${ph(j.img)}<h3>${j.name}</h3><p>${j.t}, ${j.y}</p></a>`;
+
+function home(){return `
+<section class="hero">
+  ${ph('hero','',true)}
+  <div class="mark">
+    <h1 tabindex="-1">Plataforma<br>Autoral</h1>
+    <p class="sub">Brechó + direção criativa</p>
+    <p class="lede">Moda, arte e pesquisa visual em um só lugar.</p>
+  </div>
+  <div class="doors">
+    <a class="door shop" href="#shop"><h2>Shop</h2><p>Brechó, curadoria e drops. Peças únicas com ficha técnica.</p><span class="go">Ver o Drop 001, ${avail} peças disponíveis</span></a>
+    <a class="door studio" href="#projects"><h2>Creative Studio</h2><p>Direção artística, portfólio e serviços.</p><span class="go">Ver projetos</span></a>
+  </div>
+</section>
+<section class="band"><div class="wrap">
+  <p class="mani">O produto também pode ser um projeto de direção artística; o projeto também pode revelar uma peça.</p>
+  <p class="small">Uma marca, duas entradas: quem chega para comprar encontra a loja sem esforço, quem chega para contratar encontra o portfólio sem atravessar a compra.</p>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="shead"><div><h2>Drop 001, Matéria Escura</h2><p>Oito peças escolhidas pelo peso do tecido: couro, lã, algodão cru e paetê.</p></div><div class="acts"><a class="btn" href="#shop">Ver todas as peças</a><a class="btn ghost" href="#projeto-drop-001">Conheça o conceito do drop</a></div></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Peças do Drop 001">${P.map(card).join('')}</div>
+  <div class="railctl"><button class="chip" type="button" data-rail="-1">Anteriores</button><button class="chip" type="button" data-rail="1">Próximas</button></div>
+</div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <div class="shead"><h2>Projetos selecionados</h2><a href="#projects">Todos os projetos</a></div>
+  <div class="feat">${J.map(pjCard).join('')}</div>
+</div></section>
+<section class="band inv"><div class="wrap studio-g">
+  <div><h2>Creative Studio</h2><p style="margin-top:18px">Direção criativa e artística para marcas, artistas e publicações. O mesmo olhar que escolhe as peças do brechó constrói imagens, campanhas e editoriais.</p><div class="acts"><a class="btn" href="#services">Ver serviços</a><a class="btn ghost" href="#contact" data-subj="projeto">Pedir orçamento</a></div></div>
+  <ul class="rows">${S.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')}</ul>
+</div></section>
+<section class="band"><div class="wrap">
+  <p class="small" style="margin-bottom:8px">Projetos, parcerias e imprensa</p>
+  <a class="contact-l" href="#contact">contato@plataformaautoral.com.br</a>
+  <p style="margin-top:20px">Instagram @plataformaautoral. Dúvidas sobre peças e envios pelo WhatsApp da loja, (11) 95555-0123.</p>
+</div></section>`}
+
+function shop(){return `
+<section class="band"><div class="wrap">
+  <div class="ptitle">
+    <div><p class="small">Shop, Drop 001</p><h1 tabindex="-1">Matéria Escura</h1><p class="lede" style="margin-top:16px">Oito peças pesadas para o inverno, garimpadas uma a uma.</p></div>
+    <div><div class="dropimgs">${ph('leather')}${ph('trench')}${ph('dress')}</div><p style="margin-top:16px">O drop nasceu do Editorial 001 e reúne roupas que guardam marca de uso, cor gasta e caimento de outra época. Cada peça é única: quando é vendida, vai para o Archive.</p><a href="#projeto-drop-001">Conheça o conceito do drop</a></div>
+  </div>
+  <div class="filters" role="group" aria-label="Filtrar peças">
+    ${CATS.map(c=>`<button class="chip" type="button" data-cat="${c[0]}" aria-pressed="${cat===c[0]}">${c[1]}</button>`).join('')}
+    <label class="tog"><input type="checkbox" id="only" ${only?'checked':''}> Só disponíveis</label>
+  </div>
+  <p class="small" id="count" aria-live="polite"></p>
+  <div id="list"></div>
+</div></section>`}
+function drawList(){
+  const l=document.getElementById('list');if(!l)return;
+  const r=P.filter(p=>(cat==='todos'||p.cat===cat)&&(!only||p.st==='disp'));
+  document.getElementById('count').textContent=r.length===1?'1 peça':r.length+' peças';
+  l.innerHTML=r.length?`<div class="grid">${r.map(card).join('')}</div>`:`<div class="empty"><h3>Nenhuma peça disponível nesta categoria agora.</h3><p>As vendidas ficam registradas no Archive.</p><button class="btn ghost" type="button" data-reset>Ver todas as peças</button></div>`;
+}
+
+function piece(id){
+  const i=P.findIndex(p=>p.id===id);if(i<0)return notFound();
+  const p=P[i],prev=P[(i+P.length-1)%P.length],next=P[(i+1)%P.length],inBag=bag.includes(p.id);
+  const label=p.st==='disp'?(inBag?'Na sacola':'Comprar'):ST[p.st];
+  return `<section class="band"><div class="wrap"><div class="pp">
+  ${ph(p.img,p.st==='vend'?'sold':'',true)}
+  <div>
+    <div class="num"><span>Archive / Drop 001</span><span>Item Nº ${p.id}</span></div>
+    <h1 tabindex="-1">${p.name}</h1>
+    <p class="sub">${p.sub}</p>
+    <div class="buy"><span class="price">${fmt(p.price)}</span><span class="st ${p.st}">${ST[p.st]}</span></div>
+    <div class="acts"><button class="btn" type="button" data-add="${p.id}" ${p.st!=='disp'?'disabled':''}>${label}</button><a href="#shop">Voltar ao drop</a></div>
+    <p class="small" style="margin-top:12px">${p.st==='vend'?'Esta peça já foi vendida e está registrada no Archive.':p.st==='res'?'Reservada até amanhã. Se a reserva cair, a peça volta a aparecer como disponível.':'Peça única. Fotos com a peça real, sem tratamento de cor.'}</p>
+    <div class="blk"><h2>Informações da peça</h2><dl class="spec"><dt>Categoria</dt><dd>${p.catL}</dd><dt>Década</dt><dd>${p.dec}</dd><dt>Tamanho</dt><dd>${p.size}</dd><dt>Condição</dt><dd>${p.cond}</dd><dt>Material</dt><dd>${p.mat}</dd></dl></div>
+    <div class="blk"><h2>Medidas, com a peça aberta</h2><dl class="spec">${p.med.map(m=>`<dt>${m[0]}</dt><dd class="price">${m[1]}</dd>`).join('')}</dl><p style="margin-top:12px;font-size:15px">${p.obs}</p></div>
+    <div class="blk"><h2>Créditos do editorial</h2><dl class="spec"><dt>Direção criativa</dt><dd>Estúdio Plataforma Autoral</dd><dt>Styling</dt><dd>Estúdio Plataforma Autoral</dd><dt>Fotografia</dt><dd>Colaboração externa</dd></dl></div>
+    <div class="blk">
+      <details><summary>Envio</summary><p>Para todo o Brasil pelos Correios, com código de rastreio. Postagem em até 3 dias úteis após a confirmação do pagamento.</p></details>
+      <details><summary>Troca e devolução</summary><p>Por ser peça única, não há troca por tamanho. Você pode devolver em até 7 dias após o recebimento, como prevê o Código de Defesa do Consumidor para compras on-line.</p></details>
+      <details><summary>Pagamento</summary><p>Pix ou cartão de crédito em até 3 vezes sem juros.</p></details>
+    </div>
+    <p style="margin-top:24px"><a href="#projeto-drop-001">Conheça o conceito do drop</a></p>
+  </div></div>
+  <nav class="pager" aria-label="Outras peças"><a href="#peca-${prev.id}">Peça anterior, Nº ${prev.id}</a><a href="#peca-${next.id}">Próxima peça, Nº ${next.id}</a></nav>
+</div></section>`}
+
+function projects(){return `<section class="band"><div class="wrap">
+  <div class="ptitle"><div><p class="small">Projects</p><h1 tabindex="-1">Um arquivo vivo do trabalho.</h1></div><p>Cada projeto tem página própria, contada como case: conceito, imagens finais, pesquisa, bastidores e a ficha técnica com todos os créditos.</p></div>
+  <div class="plist">${J.map((j,i)=>`<article>${ph(j.img)}<div><p class="num"><span>${j.type}, ${j.y}</span><span>${i+1} de ${J.length}</span></p><h2>${j.name}</h2><p>${j.sin}</p><div class="acts"><a class="btn ghost" href="#projeto-${j.id}">Ver projeto</a>${j.shop?'<a href="#shop">Veja as peças desta produção</a>':''}</div></div></article>`).join('')}</div>
+</div></section>`}
+
+function project(id){
+  const i=J.findIndex(j=>j.id===id);if(i<0)return notFound();
+  const j=J[i],nx=J[(i+1)%J.length];
+  const f=[['Projeto',j.t],['Ano',j.y],['Direção criativa',j.dir],['Direção artística',j.dir],['Styling',j.dir],['Fotografia',j.foto],['Produção, beleza e elenco',j.prod],['Conceito',j.conc]];
+  return `<section class="band"><div class="wrap">
+  <div class="case-h">${ph(j.img,'',true)}<div><p class="small">${j.type}, ${j.y}</p><h1 tabindex="-1">${j.name}</h1><p class="lede" style="margin-top:18px">${j.sin}</p>
+    <table class="ficha"><caption class="small" style="text-align:left;caption-side:top;padding-bottom:6px">Ficha técnica</caption><tbody>${f.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+    ${j.shop?'<p style="margin-top:20px"><a class="btn" href="#shop">Veja as peças desta produção</a></p>':''}</div></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:24px">Imagens finais</h2><div class="gal">${j.gal.map(g=>ph(g)).join('')}</div></div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap two">
+  <div class="pair">${j.res.map(g=>ph(g)).join('')}</div>
+  <div><h2>Pesquisa visual</h2><p style="margin-top:16px">${j.resT}</p><h3 style="margin-top:36px">Bastidores e processo</h3><p style="margin-top:10px">${j.bast}</p></div>
+</div>
+<nav class="pager wrap" aria-label="Projetos"><a href="#projects">Voltar ao portfólio</a><a href="#projeto-${nx.id}">Próximo projeto, ${nx.name}</a></nav></section>`}
+
+function services(){return `<section class="band"><div class="wrap">
+  <div class="ptitle"><div><p class="small">Services</p><h1 tabindex="-1">Direção para imagem, moda e campanha.</h1></div><p>Cada serviço pode ser contratado sozinho ou combinado. O orçamento parte de uma conversa sobre o projeto, o prazo e a verba disponível.</p></div>
+  <div class="svc" style="margin-top:clamp(28px,4vw,48px)">${S.map(s=>`<div><h2>${s[0]}</h2><p>${s[1]}</p><p class="small">Para: ${s[2]}</p></div>`).join('')}</div>
+</div></section>
+<section class="band inv"><div class="wrap"><h2 style="margin-bottom:32px">Como um projeto acontece</h2>
+  <ol class="steps"><li><b>Conversa</b>Entender o projeto, o público, o prazo e a verba.</li><li><b>Pesquisa</b>Referências, repertório e um primeiro moodboard.</li><li><b>Conceito</b>Proposta visual aprovada antes de qualquer produção.</li><li><b>Produção</b>Styling, set, equipe e dia de foto ou filmagem.</li><li><b>Entrega</b>Imagens finais, créditos e, se fizer sentido, um case no portfólio.</li></ol>
+</div></section>
+<section class="band"><div class="wrap shead" style="margin:0"><div><h2>Tem um projeto em mente?</h2><p>Conte o que você precisa. A resposta chega em até 3 dias úteis.</p></div><a class="btn" href="#contact" data-subj="projeto">Pedir orçamento</a></div></section>`}
+
+function about(){return `<section class="band"><div class="wrap about-g">
+  ${ph('about','',true)}
+  <div><p class="small">About</p><h1 tabindex="-1">Garimpar roupa e construir imagem são o mesmo trabalho.</h1>
+    <p style="margin-top:24px">Trabalho com direção criativa, direção artística e styling. O brechó nasceu da mesma pesquisa: procurar roupas com história e pensar em como elas viram imagem. Aqui as duas coisas ficam lado a lado, porque uma explica a outra.</p>
+    <p>A loja mostra o olhar. O portfólio mostra o repertório. O arquivo guarda o caminho entre um e outro.</p>
+    <div class="blk"><h2>Pesquisa estética</h2><ul class="tags"><li>Memória e roupa usada</li><li>Uniformes e roupa de trabalho</li><li>Textura e matéria</li><li>Corpo e gesto</li><li>Fotografia de arquivo</li><li>Catalogação</li></ul></div>
+    <div class="blk"><h2>Princípios</h2><dl class="spec"><dt>Peça</dt><dd>Toda roupa tem ficha: origem, estado, medidas e quem a fotografou.</dd><dt>Imagem</dt><dd>A foto apresenta a peça como ela é, sem esconder o uso.</dd><dt>Tempo</dt><dd>Drops pequenos, com nome e conceito, em vez de estoque sem fim.</dd></dl></div>
+  </div>
+</div></section>
+<section class="band inv"><div class="wrap"><p class="mani" style="margin-left:0">Uma plataforma que vende peças, revela processos e constrói um arquivo do olhar criativo.</p><div class="acts" style="margin-top:32px"><a class="btn" href="#shop">Ir para a loja</a><a class="btn ghost" href="#services">Ver serviços</a></div></div></section>`}
+
+function archive(){return `<section class="band"><div class="wrap">
+  <div class="arch-h"><div class="letters" aria-hidden="true"><span>A</span><span>R</span><span>C</span><span>H</span><span>I</span><span>V</span><span>E</span></div>
+    <div><p class="small">Archive</p><h1 tabindex="-1">A memória do projeto.</h1><p class="lede" style="margin-top:16px">Drops esgotados, peças vendidas, campanhas antigas, pesquisas e experimentos.</p><p>O arquivo mostra consistência e evolução sem deixar a loja ativa sobrecarregada.</p></div></div>
+  <div class="filters" role="group" aria-label="Filtrar arquivo">${AF.map(c=>`<button class="chip" type="button" data-af="${c[0]}" aria-pressed="${af===c[0]}">${c[1]}</button>`).join('')}</div>
+  <div id="alist"></div>
+</div></section>`}
+function drawArch(){
+  const l=document.getElementById('alist');if(!l)return;
+  const r=A.filter(a=>af==='todos'||a.f===af);
+  l.innerHTML=`<div class="alist">${r.map(a=>{const tag=a.href?'a':'div';return `<${tag} class="arow"${a.href?` href="${a.href}"`:''}><span class="num an">${a.n}</span>${ph(a.img)}<span><b>${a.t}</b><em class="ak">${a.k}</em></span><span class="small an">${a.href?'Ver registro':''}</span><span class="num">${a.y}</span></${tag}>`}).join('')}</div>`;
+}
+
+function contact(){const s=subj;subj='';return `<section class="band"><div class="wrap two">
+  <div><p class="small">Contact</p><h1 tabindex="-1">Vamos conversar.</h1><p class="lede" style="margin-top:16px">Projetos, parcerias, imprensa ou dúvidas sobre uma peça.</p>
+    <div class="blk"><h2>Projetos e orçamentos</h2><p>contato@plataformaautoral.com.br</p><h2>Atendimento da loja</h2><p>WhatsApp (11) 95555-0123, de terça a sábado, das 10h às 18h.</p><h2>Redes</h2><p>Instagram @plataformaautoral</p></div></div>
+  <form class="form" id="form" novalidate>
+    <label for="f-name">Nome<input id="f-name" name="name" autocomplete="name" required></label>
+    <label for="f-mail">E-mail<input id="f-mail" name="email" type="email" autocomplete="email" required></label>
+    <label for="f-subj">Assunto<select id="f-subj" name="subject">${[['projeto','Projeto ou orçamento'],['parceria','Parceria'],['imprensa','Imprensa'],['compra','Dúvida sobre uma compra']].map(o=>`<option value="${o[0]}"${s===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+    <label for="f-msg">Mensagem<textarea id="f-msg" name="message" required></textarea></label>
+    <div class="acts"><button class="btn" type="submit">Enviar mensagem</button></div>
+    <p class="note" id="formMsg" hidden></p>
+  </form>
+</div></section>`}
+
+function notFound(){return `<section class="band"><div class="wrap"><h1 tabindex="-1">Esta página não existe.</h1><p style="margin-top:16px">O endereço pode ter mudado. Volte para o início ou veja as peças do drop.</p><div class="acts"><a class="btn" href="#home">Ir para o início</a><a class="btn ghost" href="#shop">Ver o Shop</a></div></div></section>`}
+
+const R={'':home,home,shop,projects,services,about,archive,contact};
+let first=true;
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let html;
+  if(h.startsWith('peca-'))html=piece(h.slice(5));
+  else if(h.startsWith('projeto-'))html=project(h.slice(8));
+  else html=(R[h]||notFound)();
+  main.innerHTML=html;drawList();drawArch();
+  const sect=h.startsWith('peca-')?'shop':h.startsWith('projeto-')?'projects':h;
+  document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')==='#'+sect)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  closeAll();
+  if(!first){window.scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true});document.body.classList.remove('intro')}
+  first=false;
+}
+
+const bagEl=document.getElementById('bag'),menuEl=document.getElementById('menu'),scrim=document.getElementById('scrim');
+let opener=null;
+function drawBag(){
+  document.getElementById('bagCount').textContent='('+bag.length+')';
+  const items=bag.map(id=>P.find(p=>p.id===id)).filter(Boolean),tot=items.reduce((s,p)=>s+p.price,0);
+  document.getElementById('bagBody').innerHTML=items.length?`${items.map(p=>`<div class="bitem">${ph(p.img)}<div><b>${p.name}</b><span class="small">Nº ${p.id}, tamanho ${p.size}</span><br><button class="link" type="button" data-rm="${p.id}">Remover</button></div><span class="price">${fmt(p.price)}</span></div>`).join('')}<div class="btot"><span>Total, sem frete</span><b class="price">${fmt(tot)}</b></div><button class="btn" type="button" id="checkout" style="width:100%">Finalizar compra</button><p class="note" id="coMsg" style="margin-top:12px" hidden>Protótipo: no site final, este botão leva ao checkout da plataforma escolhida, com Pix, cartão e cálculo de frete.</p>`:`<p style="margin-top:12px">Sua sacola está vazia.</p><p class="small">As peças são únicas. Quando você adiciona uma, ela fica guardada aqui enquanto você navega.</p><a class="btn" href="#shop">Ver o Drop 001</a>`;
+}
+function open(el,btn){closeAll();opener=btn||null;el.hidden=false;scrim.hidden=false;document.body.style.overflow='hidden';el.querySelector('[data-close]').focus()}
+function closeAll(){const was=!bagEl.hidden||!menuEl.hidden;bagEl.hidden=true;menuEl.hidden=true;scrim.hidden=true;document.body.style.overflow='';if(was&&opener){opener.focus();opener=null}}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.id==='bagBtn')return open(bagEl,t);
+  if(t.id==='menuBtn')return open(menuEl,t);
+  if(t.hasAttribute('data-close'))return closeAll();
+  if(t.dataset.subj)subj=t.dataset.subj;
+  if(t.dataset.add){const id=t.dataset.add;if(!bag.includes(id)){bag.push(id);save()}drawBag();t.textContent='Na sacola';open(bagEl,t);return}
+  if(t.dataset.rm){bag=bag.filter(x=>x!==t.dataset.rm);save();drawBag();const b=document.querySelector(`[data-add="${t.dataset.rm}"]`);if(b)b.textContent='Comprar';return}
+  if(t.id==='checkout'){document.getElementById('coMsg').hidden=false;return}
+  if(t.dataset.cat){cat=t.dataset.cat;document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b===t));drawList();return}
+  if(t.dataset.af){af=t.dataset.af;document.querySelectorAll('[data-af]').forEach(b=>b.setAttribute('aria-pressed',b===t));drawArch();return}
+  if(t.hasAttribute('data-reset')){cat='todos';only=false;route();return}
+  if(t.dataset.rail){const r=document.getElementById('rail');r.scrollBy({left:(+t.dataset.rail)*r.clientWidth*.8,behavior:'smooth'});return}
+  if(t.tagName==='A'&&t.getAttribute('href')===location.hash)route();
+});
+document.addEventListener('change',e=>{if(e.target.id==='only'){only=e.target.checked;drawList()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeAll();
+  if(e.target.id==='rail'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();e.target.scrollBy({left:(e.key==='ArrowRight'?1:-1)*e.target.clientWidth*.8,behavior:'smooth'})}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='form')return;e.preventDefault();
+  const f=e.target,m=document.getElementById('formMsg'),miss=[...f.querySelectorAll('[required]')].filter(i=>!i.value.trim()||(i.type==='email'&&!i.checkValidity()));
+  m.hidden=false;
+  if(miss.length){m.textContent='Preencha '+miss.map(i=>i.closest('label').firstChild.textContent.trim().toLowerCase()).join(', ')+' para continuar.';miss[0].focus();return}
+  m.textContent='Protótipo: no site final, esta mensagem vai direto para o e-mail do estúdio. Por enquanto nada foi enviado.';
+});
+scrim.addEventListener('click',closeAll);
+window.addEventListener('hashchange',route);
+drawBag();route();
+setTimeout(()=>document.body.classList.remove('intro'),2200);
+}
+</script>
+</body>
+</html>
